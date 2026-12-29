@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Barlow Condensed", sans-serif;
+    --font-serif: "Fraunces", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #255a3b;
+    color: #1c1b18;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Textured cobalt leather passport cover */
+.leather-cover {
+  background-color: #3046a3;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(12, 18, 56, 0.28) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.18) 100%);
+  background-size: 6px 6px, 5px 5px, 100% 100%;
+  background-position: 0 0, 3px 3px, 0 0;
+  box-shadow:
+    inset 2px 2px 4px rgba(255, 255, 255, 0.22),
+    inset -4px -6px 14px rgba(10, 15, 50, 0.55),
+    0 26px 48px -12px rgba(6, 20, 12, 0.65),
+    0 10px 20px -8px rgba(6, 20, 12, 0.45);
+}
+
+/* Warm archival notebook paper */
+.paper-cream {
+  background-color: #f3eee4;
+  background-image:
+    radial-gradient(rgba(40, 34, 24, 0.035) 1px, transparent 0),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0%, rgba(255, 255, 255, 0.25) 6%, rgba(0, 0, 0, 0) 20%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+/* Coral tactile page */
+.paper-coral {
+  background-color: #ee6561;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(90, 15, 15, 0.06) 1px, transparent 0);
+  background-size: 12px 12px, 17px 17px;
+  background-position: 0 0, 5px 7px;
+}
+
+/* Mustard gold page */
+.paper-gold {
+  background-color: #ebb939;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 0),
+    radial-gradient(rgba(90, 60, 0, 0.06) 1px, transparent 0);
+  background-size: 13px 13px, 19px 19px;
+}
+
+/* Royal indigo page */
+.paper-indigo {
+  background-color: #4653df;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(10, 15, 80, 0.12) 1px, transparent 0);
+  background-size: 12px 12px, 18px 18px;
+}
+
+/* Mint teal page */
+.paper-mint {
+  background-color: #6dd2b8;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 0),
+    radial-gradient(rgba(10, 60, 48, 0.06) 1px, transparent 0);
+  background-size: 12px 12px, 16px 16px;
+}
+
+/* Charcoal dark textured paper */
+.paper-charcoal {
+  background-color: #242422;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 0),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 15px 15px, 23px 23px;
+  background-position: 0 0, 7px 11px;
+}
+
+/* Center spine shadow between left & right pages */
+.spine-left {
+  box-shadow: inset -18px 0 28px -18px rgba(15, 18, 35, 0.35);
+}
+
+.spine-right {
+  box-shadow: inset 18px 0 28px -18px rgba(15, 18, 35, 0.32);
+}
+
+/* Aged parchment postage stamp paper & crisp 4-edge scalloped perforation */
+.postage-paper {
+  background-color: #f5efe1;
+  background-image:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    radial-gradient(circle at 80% 85%, rgba(210, 192, 158, 0.45) 0%, transparent 50%),
+    radial-gradient(rgba(120, 96, 58, 0.05) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 10px 10px;
+}
+
+.postage-scallop {
+  -webkit-mask-image:
+    radial-gradient(circle at 50% 0, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 50% 100%, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 0 50%, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 100% 50%, transparent 2.8px, #000 3.2px);
+  mask-image:
+    radial-gradient(circle at 50% 0, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 50% 100%, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 0 50%, transparent 2.8px, #000 3.2px),
+    radial-gradient(circle at 100% 50%, transparent 2.8px, #000 3.2px);
+  -webkit-mask-size: 10px 52%, 10px 52%, 52% 10px, 52% 10px;
+  mask-size: 10px 52%, 10px 52%, 52% 10px, 52% 10px;
+  -webkit-mask-position: top left, bottom left, top left, top right;
+  mask-position: top left, bottom left, top left, top right;
+  -webkit-mask-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+  mask-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Subtle foliage shadow animation */
+@keyframes leaf-sway {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -8px, 0) scale(1.018);
+  }
+}
+
+.animate-leaf-sway {
+  animation: leaf-sway 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Tactile stamp spring physics */
+.stamp-spring {
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), filter 180ms ease;
+}
+
+.stamp-spring:active {
+  transform: scale(0.96);
+}
+
+/* Modal & card entrances */
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spread-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 3D physical notebook leaf flip (next = right page turns left over spine) */
+@keyframes leaf-flip-next {
+  0% {
+    transform: rotateY(0deg) translateZ(1px);
+  }
+  45% {
+    transform: rotateY(-84deg) translateZ(10px);
+  }
+  100% {
+    transform: rotateY(-180deg) translateZ(1px);
+  }
+}
+
+/* 3D physical notebook leaf flip (prev = left page turns right over spine) */
+@keyframes leaf-flip-prev {
+  0% {
+    transform: rotateY(0deg) translateZ(1px);
+  }
+  45% {
+    transform: rotateY(84deg) translateZ(10px);
+  }
+  100% {
+    transform: rotateY(180deg) translateZ(1px);
+  }
+}
+
+/* Specular light + paper curl shading across front & back of the turning leaf */
+@keyframes curl-sheen-front {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.42;
+  }
+  85% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes curl-sheen-back {
+  0% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Cast shadow swept onto the underlying left/right book stacks */
+@keyframes under-shadow-reveal {
+  0% {
+    opacity: 0.48;
+  }
+  55% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes under-shadow-settle {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.38;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Cover <-> Open Spread & Mobile Card Flips */
+@keyframes card-flip-next {
+  0% {
+    opacity: 0.15;
+    transform: perspective(1800px) rotateY(32deg) translateX(24px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes card-flip-prev {
+  0% {
+    opacity: 0.15;
+    transform: perspective(1800px) rotateY(-32deg) translateX(-24px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+.animate-backdrop-fade {
+  animation: backdrop-fade 200ms ease-out forwards;
+}
+
+.animate-modal-pop {
+  animation: modal-pop 280ms cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+.animate-spread-enter {
+  animation: spread-enter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-leaf-next {
+  animation: leaf-flip-next var(--flip-duration, 640ms) cubic-bezier(0.26, 0.76, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-leaf-prev {
+  animation: leaf-flip-prev var(--flip-duration, 640ms) cubic-bezier(0.26, 0.76, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-curl-front {
+  animation: curl-sheen-front var(--flip-duration, 640ms) ease-in-out forwards;
+}
+
+.animate-curl-back {
+  animation: curl-sheen-back var(--flip-duration, 640ms) ease-in-out forwards;
+}
+
+.animate-under-reveal {
+  animation: under-shadow-reveal var(--flip-duration, 640ms) ease-out forwards;
+}
+
+.animate-under-settle {
+  animation: under-shadow-settle var(--flip-duration, 640ms) ease-in-out forwards;
+}
+
+.animate-card-next {
+  animation: card-flip-next 460ms cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+}
+
+.animate-card-prev {
+  animation: card-flip-prev 460ms cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+}
+
+.book-perspective {
+  perspective: 2400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-leaf-sway,
+  .animate-backdrop-fade,
+  .animate-modal-pop,
+  .animate-spread-enter,
+  .animate-leaf-next,
+  .animate-leaf-prev,
+  .animate-curl-front,
+  .animate-curl-back,
+  .animate-under-reveal,
+  .animate-under-settle,
+  .animate-card-next,
+  .animate-card-prev {
+    animation: none !important;
+  }
+}
