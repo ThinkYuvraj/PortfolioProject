@@ -107,6 +107,7 @@ export const ProfileSpread: React.FC = () => {
             {PROFILE_STAMPS.map((stamp, idx) => {
               const isSelected = selectedStamp.id === stamp.id;
               const tilt = Math.round(stamp.rotation * 0.4);
+              const imgSrc = `/assets/stamps/stamp-${String(idx + 1).padStart(2, '0')}.jpg`;
               return (
                 <button
                   key={stamp.id}
@@ -117,50 +118,26 @@ export const ProfileSpread: React.FC = () => {
                   className="group relative stamp-spring hover:scale-[1.07] hover:-translate-y-0.5 hover:z-10 focus-visible:outline-2 focus-visible:outline-[#3c50dc] cursor-pointer text-left"
                 >
                   <PostageStampFrame
-                    className="w-full h-[74px]"
-                    innerClassName={`p-1 transition-colors ${
-                      stamp.highlighted
-                        ? 'bg-[#3c50dc] text-white'
-                        : isSelected
-                        ? 'bg-[#e6ebfb] text-[#1c2a8a]'
-                        : 'bg-[#f8f3e7] text-[#1f1d18]'
+                    className={`w-full h-[74px] transition-all ${
+                      isSelected ? 'ring-2 ring-[#3c50dc] ring-offset-1 rounded-xs' : ''
                     }`}
+                    innerClassName="relative bg-[#f8f3e7] overflow-hidden"
                   >
-                    <div
-                      className={`flex items-center justify-between font-mono-tech text-[5.5px] leading-none ${
-                        stamp.highlighted ? 'text-white/80' : 'text-[#1f1d18]/65'
+                    <img
+                      src={imgSrc}
+                      alt={stamp.label}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span
+                      className={`absolute bottom-0 inset-x-0 px-1 py-[1.5px] font-mono-tech text-[6.5px] leading-tight uppercase text-center truncate ${
+                        stamp.highlighted || isSelected
+                          ? 'bg-[#2c4099]/92 text-white font-semibold'
+                          : 'bg-[#1f1d18]/78 text-[#f8f3e7]'
                       }`}
                     >
-                      <span>{String(idx + 1).padStart(2, '0')}</span>
-                      <span>26</span>
-                    </div>
-
-                    <div className="my-auto text-center px-0.5">
-                      <div
-                        className={`font-display text-xs sm:text-sm font-extrabold leading-none tracking-tight ${
-                          stamp.highlighted ? 'text-white' : 'text-[#2c4099]'
-                        }`}
-                      >
-                        {stamp.code}
-                      </div>
-                      <div
-                        className={`font-mono-tech text-[5.5px] sm:text-[6px] leading-tight mt-0.5 uppercase truncate ${
-                          stamp.highlighted ? 'text-white/90' : 'text-[#3a362f]'
-                        }`}
-                      >
-                        {stamp.sublabel}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`h-[2.5px] w-full ${
-                        stamp.highlighted
-                          ? 'bg-[#ef6b63]'
-                          : isSelected
-                          ? 'bg-[#3c50dc]'
-                          : 'bg-[#1f1d18]/20'
-                      }`}
-                    />
+                      {stamp.code}
+                    </span>
                   </PostageStampFrame>
                 </button>
               );

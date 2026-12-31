@@ -6,7 +6,7 @@ const ROWS = Array.from({ length: 10 }, (_, i) => i + 1);
 export const CuttingMatBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div
-      className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between select-none"
+      className="relative min-h-screen lg:h-screen lg:overflow-hidden w-full overflow-x-hidden flex flex-col justify-between select-none"
       style={{
         background:
           'radial-gradient(ellipse at 50% 42%, #3d8359 0%, #2c6844 58%, #1e4d31 100%)',
@@ -108,29 +108,37 @@ export const CuttingMatBackdrop: React.FC<{ children: React.ReactNode }> = ({ ch
         </div>
       </div>
 
-      {/* Soft Dappled Sunlight & Leaf Shadow Overlay */}
+      {/* HDRI Studio Environment Lighting (replaces harsh leaf shadows) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden z-20"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
-        <svg
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          className="w-full h-full animate-leaf-sway opacity-35"
-          style={{ filter: 'blur(26px)' }}
-        >
-          <g fill="#0c2617">
-            <ellipse cx="140" cy="180" rx="190" ry="95" transform="rotate(-24 140 180)" />
-            <ellipse cx="320" cy="110" rx="150" ry="65" transform="rotate(14 320 110)" />
-            <ellipse cx="80" cy="430" rx="170" ry="85" transform="rotate(-38 80 430)" />
-            <ellipse cx="260" cy="670" rx="210" ry="90" transform="rotate(18 260 670)" />
-            <ellipse cx="1180" cy="140" rx="220" ry="85" transform="rotate(-22 1180 140)" />
-            <ellipse cx="1340" cy="390" rx="180" ry="95" transform="rotate(28 1340 390)" />
-            <ellipse cx="1120" cy="720" rx="230" ry="100" transform="rotate(-18 1120 720)" />
-            <ellipse cx="740" cy="490" rx="150" ry="55" transform="rotate(-32 740 490)" />
-            <ellipse cx="590" cy="240" rx="125" ry="50" transform="rotate(22 590 240)" />
-          </g>
-        </svg>
+        {/* Warm Key Softbox (top-left) */}
+        <div
+          className="absolute -top-[20%] -left-[12%] w-[75vw] h-[75vh] rounded-full opacity-55"
+          style={{
+            background:
+              'radial-gradient(circle at center, rgba(255, 250, 236, 0.24) 0%, rgba(255, 250, 236, 0.06) 45%, transparent 72%)',
+            filter: 'blur(40px)',
+          }}
+        />
+        {/* Cool Sky Fill Bounce (top-right) */}
+        <div
+          className="absolute -top-[18%] -right-[10%] w-[65vw] h-[65vh] rounded-full opacity-45"
+          style={{
+            background:
+              'radial-gradient(circle at center, rgba(196, 228, 255, 0.18) 0%, rgba(196, 228, 255, 0.04) 48%, transparent 74%)',
+            filter: 'blur(48px)',
+          }}
+        />
+        {/* Satin Mat Specular Grazing Reflection */}
+        <div
+          className="absolute inset-0 opacity-35"
+          style={{
+            background:
+              'linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 34%, transparent 62%, rgba(255,255,255,0.06) 100%)',
+          }}
+        />
       </div>
 
       {/* Main Interactive Layer */}

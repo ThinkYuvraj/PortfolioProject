@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Share2, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Share, Check } from 'lucide-react';
 import { CuttingMatBackdrop } from './components/CuttingMatBackdrop';
 import { CoverSpread } from './components/spreads/CoverSpread';
 import { ProfileSpread } from './components/spreads/ProfileSpread';
@@ -11,6 +11,8 @@ import { NumbersSpread } from './components/spreads/NumbersSpread';
 import { ContactSpread } from './components/spreads/ContactSpread';
 import { ProjectModal } from './components/ProjectModal';
 import { ContactModal } from './components/ContactModal';
+import { BottomNavbar } from './components/BottomNavbar';
+import { ResumeReaderModal } from './components/ResumeReaderModal';
 import { IDENTITY, ProjectItem } from './data/portfolioData';
 
 const SPREADS = [
@@ -67,8 +69,8 @@ function canAncestorScroll(target: EventTarget | null, deltaY: number): boolean 
   return false;
 }
 
-function isInnerSpread(idx: number): boolean {
-  return idx >= 1 && idx <= 6;
+function isBookPage(idx: number): boolean {
+  return idx >= 0 && idx <= 7;
 }
 
 export default function App() {
@@ -77,6 +79,7 @@ export default function App() {
   const [flipState, setFlipState] = useState<FlipState | null>(null);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [sharedCopied, setSharedCopied] = useState(false);
 
   const pageRef = useRef(page);
@@ -114,7 +117,9 @@ export default function App() {
       const dir: 'next' | 'prev' = finalTarget > from ? 'next' : 'prev';
       const nextStep = from + (dir === 'next' ? 1 : -1);
       const remaining = Math.abs(finalTarget - nextStep);
-      const durationMs = remaining > 0 ? 220 : Math.abs(finalTarget - from) === 1 ? 640 : 440;
+      const isCoverFlip = from === 0 || nextStep === 0;
+      const durationMs =
+        remaining > 0 ? 200 : isCoverFlip ? 820 : Math.abs(finalTarget - from) === 1 ? 560 : 400;
 
       const id = ++flipIdRef.current;
       setFlipDir(dir);
@@ -125,7 +130,7 @@ export default function App() {
       clearFlipTimer();
       flipTimerRef.current = window.setTimeout(() => {
         flipTimerRef.current = null;
-        if (nextStep !== targetPageRef.current && isInnerSpread(targetPageRef.current)) {
+        if (nextStep !== targetPageRef.current && isBookPage(targetPageRef.current)) {
           runLeafStep(nextStep, targetPageRef.current);
         } else {
           setFlipState(null);
@@ -148,9 +153,7 @@ export default function App() {
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
-
-      if (!reducedMotion && isDesktop && isInnerSpread(current) && isInnerSpread(clamped)) {
+      if (!reducedMotion && isBookPage(current) && isBookPage(clamped)) {
         runLeafStep(current, clamped);
         return;
       }
@@ -171,7 +174,7 @@ export default function App() {
   // Keyboard arrow navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeProject || contactOpen) return;
+      if (activeProject || contactOpen || resumeOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowRight') {
@@ -182,12 +185,12 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject, contactOpen, navigateTo]);
+  }, [activeProject, contactOpen, resumeOpen, navigateTo]);
 
   // Mouse wheel & trackpad scroll-to-flip
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (activeProject || contactOpen) return;
+      if (activeProject || contactOpen || resumeOpen) return;
 
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (Math.abs(delta) < 4) return;
@@ -213,10 +216,10 @@ export default function App() {
         wheelDeltaAccRef.current = 0;
       }, 180);
 
-      if (Math.abs(wheelDeltaAccRef.current) >= 40) {
+      if (Math.abs(wheelDeltaAccRef.current) >= 32) {
         const step = wheelDeltaAccRef.current > 0 ? 1 : -1;
         wheelDeltaAccRef.current = 0;
-        scrollLockUntilRef.current = now + 660;
+        scrollLockUntilRef.current = now + 540;
         navigateTo(pageRef.current + step);
       }
     };
@@ -228,19 +231,19 @@ export default function App() {
         window.clearTimeout(wheelResetTimerRef.current);
       }
     };
-  }, [activeProject, contactOpen, navigateTo]);
+  }, [activeProject, contactOpen, resumeOpen, navigateTo]);
 
   // Touch vertical swipe-to-flip on mobile/tablets
   useEffect(() => {
     const onTouchStart = (e: TouchEvent) => {
-      if (activeProject || contactOpen) return;
+      if (activeProject || contactOpen || resumeOpen) return;
       if (e.touches.length !== 1) return;
       touchStartYRef.current = e.touches[0].clientY;
       touchTargetRef.current = e.target;
     };
 
     const onTouchEnd = (e: TouchEvent) => {
-      if (activeProject || contactOpen) return;
+      if (activeProject || contactOpen || resumeOpen) return;
       if (touchStartYRef.current === null || e.changedTouches.length !== 1) return;
 
       const diffY = touchStartYRef.current - e.changedTouches[0].clientY;
@@ -264,7 +267,7 @@ export default function App() {
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [activeProject, contactOpen, navigateTo]);
+  }, [activeProject, contactOpen, resumeOpen, navigateTo]);
 
   const handleShare = async () => {
     try {
@@ -290,47 +293,75 @@ export default function App() {
         return <DeploymentsSpread />;
       case 6:
         return <NumbersSpread />;
+      case 7:
+        return <ContactSpread onOpenContactModal={() => setContactOpen(true)} />;
       default:
         return null;
     }
   };
 
-  const navItems = [
-    { label: 'Profile', page: 1 },
-    { label: 'Journey', page: 2 },
-    { label: 'Projects', page: 3 },
-    { label: 'Skills', page: 4 },
-    { label: 'Live', page: 5 },
-  ];
+  const renderBookFace = (idx: number) => {
+    if (idx === 0) {
+      return (
+        <div className="w-full h-full flex bg-transparent">
+          <div className="w-1/2 h-full bg-transparent" />
+          <div className="relative w-1/2 h-full leather-cover rounded-l-md rounded-r-2xl p-6 sm:p-8 flex flex-col justify-between text-white overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 left-3.5 w-[2px] bg-black/25 shadow-[1px_0_0_rgba(255,255,255,0.14)]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute top-4 bottom-4 left-6 border-l border-dashed border-white/25"
+            />
+            <div className="pl-5 flex items-start justify-between text-white/85">
+              <span className="font-mono-tech text-[10px] tracking-[0.16em] uppercase">
+                {IDENTITY.role}
+              </span>
+              <span className="font-mono-tech text-[10px] tracking-[0.16em]">2026</span>
+            </div>
+            <div className="pl-5 flex flex-col items-center text-center my-auto">
+              <div className="font-display text-4xl sm:text-5xl font-extrabold tracking-[0.04em] text-[#eef2ff] leading-[0.95] drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] uppercase">
+                ENGINEER
+                <br />
+                PASSPORT
+              </div>
+              <div className="my-5 sm:my-6 w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden">
+                <img
+                  src="/assets/halftone-portrait.png"
+                  alt={IDENTITY.name}
+                  className="w-full h-full object-cover object-top invert contrast-125 mix-blend-screen opacity-95"
+                />
+              </div>
+            </div>
+            <div className="pl-5 flex items-end justify-between">
+              <div>
+                <div className="font-mono-tech text-[10px] tracking-[0.18em] text-white/75 uppercase">
+                  NOIDA · INDIA
+                </div>
+                <div className="font-display text-2xl font-extrabold tracking-wide text-white uppercase mt-0.5">
+                  {IDENTITY.name}
+                </div>
+              </div>
+              <span className="text-xs font-medium text-white/90">Open →</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return renderInnerSpread(idx);
+  };
 
   const renderNotebookStage = () => {
-    if (page === 0) {
+    if (page === 0 && !flipState) {
       return (
-        <div
-          key="cover-0"
-          className={`w-full flex items-center justify-center ${
-            flipDir === 'next' ? 'animate-card-next' : 'animate-card-prev'
-          }`}
-        >
+        <div key="cover-0" className="w-full flex items-center justify-center">
           <CoverSpread onOpenPassport={() => navigateTo(1)} />
         </div>
       );
     }
 
-    if (page === 7) {
-      return (
-        <div
-          key="contact-7"
-          className={`w-full flex items-center justify-center ${
-            flipDir === 'next' ? 'animate-card-next' : 'animate-card-prev'
-          }`}
-        >
-          <ContactSpread onOpenContactModal={() => setContactOpen(true)} />
-        </div>
-      );
-    }
-
-    // Open notebook spreads 1..6 inside stationary uniform 920px x 560px cobalt leather casing
+    // Open notebook spreads 1..7 (and 0 <-> 1 cover flip) inside stationary 920px x 560px casing
     const isFlipping = flipState !== null;
     const staticLeftIdx =
       flipState !== null ? (flipState.dir === 'next' ? flipState.from : flipState.to) : page;
@@ -339,22 +370,76 @@ export default function App() {
     const leafFrontIdx = flipState !== null ? flipState.from : page;
     const leafBackIdx = flipState !== null ? flipState.to : page;
 
+    const mobileBaseIdx =
+      flipState !== null ? (flipState.dir === 'next' ? flipState.to : flipState.from) : page;
+    const mobileTurningIdx =
+      flipState !== null ? (flipState.dir === 'next' ? flipState.from : flipState.to) : page;
+
+    const isCoverTransition =
+      flipState !== null && (flipState.from === 0 || flipState.to === 0);
+
     return (
       <div
-        className={`w-full max-w-[920px] lg:h-[560px] mx-auto bg-[#2c4099] p-2 sm:p-2.5 rounded-2xl shadow-[0_28px_50px_-14px_rgba(6,22,12,0.68)] ${
-          !isFlipping && (flipDir === 'next' ? 'animate-card-next' : 'animate-card-prev')
+        style={
+          flipState
+            ? ({ '--flip-duration': `${flipState.durationMs}ms` } as React.CSSProperties)
+            : undefined
+        }
+        className={`w-full max-w-[920px] lg:h-[560px] mx-auto rounded-2xl ${
+          isCoverTransition
+            ? `p-0 bg-transparent shadow-none ${
+                flipState?.dir === 'next' ? 'lg:animate-book-open-shift' : 'lg:animate-book-close-shift'
+              }`
+            : 'p-2 sm:p-2.5 bg-[#2c4099] pbr-book-shadow'
         }`}
       >
-        <div className="relative w-full lg:h-full rounded-xl overflow-hidden bg-[#f3eee4] book-perspective">
-          {/* Interactive Spread Layer (visible cleanly when settled, and on mobile/tablet) */}
+        <div
+          className={`relative w-full lg:h-full rounded-xl book-perspective ${
+            isFlipping || page === 2 ? 'overflow-visible' : 'overflow-hidden'
+          } ${isCoverTransition ? 'bg-transparent' : 'bg-[#f3eee4]'}`}
+        >
+          {/* Interactive Spread Layer (stationary book casing; inner paper settles cleanly) */}
           <div
-            key={`mobile-spread-${page}`}
-            className={`w-full lg:h-full ${isFlipping ? 'lg:opacity-0 lg:pointer-events-none' : ''} ${
-              flipDir === 'next' ? 'animate-card-next lg:animate-none' : 'animate-card-prev lg:animate-none'
-            }`}
+            key={`spread-base-${isFlipping ? mobileBaseIdx : page}`}
+            className={`w-full lg:h-full ${isFlipping ? 'lg:opacity-0 lg:pointer-events-none' : ''}`}
           >
-            {renderInnerSpread(page)}
+            {isFlipping && mobileBaseIdx === 0 ? (
+              <CoverSpread onOpenPassport={() => navigateTo(1)} />
+            ) : (
+              renderInnerSpread(isFlipping ? mobileBaseIdx : page)
+            )}
           </div>
+
+          {/* Mobile / Tablet Single-Page Copy/Notebook Flip Layer (hinged on left spine) */}
+          {flipState && (
+            <div
+              key={`copy-${flipState.id}`}
+              aria-hidden="true"
+              style={
+                {
+                  '--flip-duration': `${flipState.durationMs}ms`,
+                } as React.CSSProperties
+              }
+              className={`lg:hidden absolute inset-0 z-20 pointer-events-none overflow-hidden bg-[#f3eee4] ${
+                flipState.dir === 'next' ? 'animate-copy-next' : 'animate-copy-prev'
+              }`}
+            >
+              {mobileTurningIdx === 0 ? (
+                <div className="w-full h-full flex items-center justify-center bg-[#255a3b]">
+                  <CoverSpread onOpenPassport={() => navigateTo(1)} />
+                </div>
+              ) : (
+                renderInnerSpread(mobileTurningIdx)
+              )}
+              <div
+                className={`absolute inset-0 pointer-events-none ${
+                  flipState.dir === 'next'
+                    ? 'bg-gradient-to-r from-black/15 via-white/15 to-transparent'
+                    : 'bg-gradient-to-l from-black/15 via-white/15 to-transparent'
+                }`}
+              />
+            </div>
+          )}
 
           {/* Desktop 3D Physical Page-Turn Layer */}
           {flipState && (
@@ -369,25 +454,51 @@ export default function App() {
               className="hidden lg:block absolute inset-0 z-20 pointer-events-none book-perspective"
             >
               {/* Static Base Left Half */}
-              <div className="absolute top-0 bottom-0 left-0 w-1/2 overflow-hidden">
-                <div className="w-[200%] h-full">{renderInnerSpread(staticLeftIdx)}</div>
+              <div
+                className={`absolute top-0 bottom-0 left-0 w-1/2 overflow-hidden ${
+                  isCoverTransition && staticLeftIdx !== 0
+                    ? 'p-2 sm:p-2.5 pr-0 bg-[#2c4099] rounded-l-2xl'
+                    : ''
+                }`}
+              >
                 <div
-                  className={`absolute inset-0 bg-gradient-to-l from-black/45 via-black/15 to-transparent ${
-                    flipState.dir === 'next' ? 'animate-under-settle' : 'animate-under-reveal'
+                  className={`w-[200%] h-full ${
+                    isCoverTransition && staticLeftIdx !== 0 ? 'rounded-l-xl overflow-hidden' : ''
                   }`}
-                />
+                >
+                  {renderBookFace(staticLeftIdx)}
+                </div>
+                {staticLeftIdx !== 0 && (
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-l from-black/18 via-black/5 to-transparent ${
+                      flipState.dir === 'next' ? 'animate-under-settle' : 'animate-under-reveal'
+                    }`}
+                  />
+                )}
               </div>
 
               {/* Static Base Right Half */}
-              <div className="absolute top-0 bottom-0 right-0 w-1/2 overflow-hidden">
-                <div className="w-[200%] h-full -translate-x-1/2">
-                  {renderInnerSpread(staticRightIdx)}
-                </div>
+              <div
+                className={`absolute top-0 bottom-0 right-0 w-1/2 overflow-hidden ${
+                  isCoverTransition && staticRightIdx !== 0
+                    ? 'p-2 sm:p-2.5 pl-0 bg-[#2c4099] rounded-r-2xl'
+                    : ''
+                }`}
+              >
                 <div
-                  className={`absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent ${
-                    flipState.dir === 'next' ? 'animate-under-reveal' : 'animate-under-settle'
+                  className={`w-[200%] h-full -translate-x-1/2 ${
+                    isCoverTransition && staticRightIdx !== 0 ? 'rounded-r-xl overflow-hidden' : ''
                   }`}
-                />
+                >
+                  {renderBookFace(staticRightIdx)}
+                </div>
+                {staticRightIdx !== 0 && (
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-r from-black/18 via-black/5 to-transparent ${
+                      flipState.dir === 'next' ? 'animate-under-reveal' : 'animate-under-settle'
+                    }`}
+                  />
+                )}
               </div>
 
               {/* Turning 3D Paper Leaf hinged on the center spine */}
@@ -399,39 +510,55 @@ export default function App() {
                 }`}
               >
                 {/* Front Face (outgoing page half) */}
-                <div className="absolute inset-0 backface-hidden overflow-hidden">
+                <div
+                  className={`absolute inset-0 backface-hidden overflow-hidden ${
+                    isCoverTransition && leafFrontIdx !== 0
+                      ? flipState.dir === 'next'
+                        ? 'p-2 sm:p-2.5 pl-0 bg-[#2c4099] rounded-r-2xl'
+                        : 'p-2 sm:p-2.5 pr-0 bg-[#2c4099] rounded-l-2xl'
+                      : ''
+                  }`}
+                >
                   <div
                     className={`w-[200%] h-full ${
                       flipState.dir === 'next' ? '-translate-x-1/2' : ''
                     }`}
                   >
-                    {renderInnerSpread(leafFrontIdx)}
+                    {renderBookFace(leafFrontIdx)}
                   </div>
                   {/* Paper curl highlight & edge shading */}
                   <div
                     className={`absolute inset-0 animate-curl-front ${
                       flipState.dir === 'next'
-                        ? 'bg-gradient-to-r from-black/30 via-white/25 to-black/10 border-r border-black/15'
-                        : 'bg-gradient-to-l from-black/30 via-white/25 to-black/10 border-l border-black/15'
+                        ? 'bg-gradient-to-r from-black/12 via-white/10 to-transparent'
+                        : 'bg-gradient-to-l from-black/12 via-white/10 to-transparent'
                     }`}
                   />
                 </div>
 
                 {/* Back Face (incoming opposing page half) */}
-                <div className="absolute inset-0 backface-hidden [transform:rotateY(180deg)] overflow-hidden">
+                <div
+                  className={`absolute inset-0 backface-hidden [transform:rotateY(180deg)] overflow-hidden ${
+                    isCoverTransition && leafBackIdx !== 0
+                      ? flipState.dir === 'next'
+                        ? 'p-2 sm:p-2.5 pr-0 bg-[#2c4099] rounded-l-2xl'
+                        : 'p-2 sm:p-2.5 pl-0 bg-[#2c4099] rounded-r-2xl'
+                      : ''
+                  }`}
+                >
                   <div
                     className={`w-[200%] h-full ${
                       flipState.dir === 'next' ? '' : '-translate-x-1/2'
                     }`}
                   >
-                    {renderInnerSpread(leafBackIdx)}
+                    {renderBookFace(leafBackIdx)}
                   </div>
                   {/* Paper curl highlight & edge shading */}
                   <div
                     className={`absolute inset-0 animate-curl-back ${
                       flipState.dir === 'next'
-                        ? 'bg-gradient-to-l from-black/25 via-white/20 to-black/10 border-l border-black/15'
-                        : 'bg-gradient-to-r from-black/25 via-white/20 to-black/10 border-r border-black/15'
+                        ? 'bg-gradient-to-l from-black/12 via-white/10 to-transparent'
+                        : 'bg-gradient-to-r from-black/12 via-white/10 to-transparent'
                     }`}
                   />
                 </div>
@@ -439,10 +566,10 @@ export default function App() {
             </div>
           )}
 
-          {/* Persistent Center Spine Crease Shadow on Open Notebook */}
+          {/* Persistent Center Spine Crease Shadow on Open Notebook (behind turning leaf) */}
           <div
             aria-hidden="true"
-            className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-7 z-30 bg-gradient-to-r from-transparent via-black/20 to-transparent"
+            className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-5 z-10 bg-gradient-to-r from-transparent via-black/12 to-transparent"
           />
         </div>
       </div>
@@ -451,8 +578,8 @@ export default function App() {
 
   return (
     <CuttingMatBackdrop>
-      {/* Top Bar: Clean 3-Zone Contract */}
-      <header className="w-full max-w-[1280px] mx-auto px-5 sm:px-10 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-8">
+      {/* Top Bar: Positioned cleanly inside the cutting mat below the ruler ticks */}
+      <header className="w-full max-w-[1280px] mx-auto px-6 sm:px-14 lg:px-16 pt-5 sm:pt-10 lg:pt-11 pb-0 flex items-center justify-between gap-8 shrink-0">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -462,29 +589,15 @@ export default function App() {
           {IDENTITY.name}
         </button>
 
-        {/* Zone 2: 5 Concise Single-Line Nav Links */}
-        <nav aria-label="Passport chapters" className="hidden md:flex items-center gap-6">
-          {navItems.map((item) => {
-            const active = page === item.page;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => navigateTo(item.page)}
-                className={`text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer pb-0.5 ${
-                  active
-                    ? 'text-white border-b-2 border-[#f4d03f]'
-                    : 'text-white/80 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: 1 Primary Action */}
-        <div className="shrink-0">
+        {/* Zone 2: Resume & Contact Actions */}
+        <div className="shrink-0 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setResumeOpen(true)}
+            className="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-full border border-white/25 backdrop-blur-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Resume
+          </button>
           <button
             type="button"
             onClick={() => setContactOpen(true)}
@@ -496,7 +609,7 @@ export default function App() {
       </header>
 
       {/* Main Passport Stage + Edge Flip Arrows */}
-      <main className="relative flex-1 flex items-center justify-center px-4 sm:px-16 lg:px-20 py-4">
+      <main className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-16 lg:px-20 py-2">
         {/* Previous Spread Button */}
         {page > 0 && (
           <button
@@ -521,68 +634,60 @@ export default function App() {
           </button>
         )}
 
-        <div className="w-full flex items-center justify-center">{renderNotebookStage()}</div>
+        <div className="w-full flex flex-col items-center justify-center">
+          {renderNotebookStage()}
+
+          {/* Satin Cutting-Mat Planar Reflection */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none w-full flex justify-center -mt-1.5 overflow-hidden h-6 sm:h-7 planar-reflection-mask"
+          >
+            <div
+              className={`h-10 rounded-t-2xl blur-[10px] opacity-30 transition-all duration-300 ${
+                page === 0
+                  ? 'w-[280px] sm:w-[370px] lg:w-[440px] bg-gradient-to-b from-[#3046a3] to-transparent'
+                  : 'w-[90%] max-w-[900px] bg-gradient-to-b from-[#2c4099] via-[#e7dfd1]/45 to-transparent'
+              }`}
+            />
+          </div>
+        </div>
       </main>
 
-      {/* Bottom Cutting Mat Controls & Page Stepper */}
-      <footer className="w-full max-w-[1280px] mx-auto px-5 sm:px-10 pb-5 sm:pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
-        <div className="font-mono-tech text-[11px] tracking-[0.16em] text-white/75 uppercase">
+      {/* Bottom Cutting Mat Controls & Liquid Glass Navbar */}
+      <footer className="w-full max-w-[1280px] mx-auto px-4 sm:px-10 pb-3 sm:pb-5 pt-1 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4 shrink-0">
+        <div className="order-2 lg:order-1 font-mono-tech text-[11px] tracking-[0.16em] text-white/75 uppercase">
           {SPREADS[page].label} · {page + 1} / {SPREADS.length} · Scroll to flip
         </div>
 
-        {/* Interactive Mobile/Desktop Page Stepper */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigateTo(page - 1)}
-            disabled={page === 0}
-            aria-label="Previous page"
-            className="sm:hidden w-10 h-10 rounded-full bg-black/35 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
-          >
-            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <div className="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-full border border-white/10">
-            {SPREADS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => navigateTo(s.id)}
-                aria-label={`Go to ${s.label}`}
-                title={s.label}
-                className={`h-2 rounded-full transition-all duration-300 ease-out cursor-pointer ${
-                  page === s.id
-                    ? 'w-6 bg-[#f4d03f]'
-                    : 'w-2 bg-white/40 hover:bg-white/75 hover:scale-125'
-                }`}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigateTo(page + 1)}
-            disabled={page === SPREADS.length - 1}
-            aria-label="Next page"
-            className="sm:hidden w-10 h-10 rounded-full bg-black/35 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
-          >
-            <ChevronRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+        {/* Liquid Glass Pill Navbar + Detached Search Button */}
+        <div className="order-1 lg:order-2 flex items-center justify-center">
+          <BottomNavbar
+            currentPage={page}
+            spreads={SPREADS}
+            onNavigate={navigateTo}
+            onSelectProject={setActiveProject}
+          />
         </div>
 
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#16271d]/75 hover:bg-[#16271d] active:scale-95 text-white/90 text-xs font-medium border border-white/15 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          className="order-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/60 backdrop-blur-xl backdrop-saturate-150 text-[#141413] text-xs sm:text-sm font-medium transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(226,225,220,0.44) 55%, rgba(255,255,255,0.72) 100%)',
+            boxShadow:
+              'inset 0 1.5px 1px rgba(255,255,255,0.88), inset 0 -1px 2px rgba(0,0,0,0.08), 0 14px 28px -10px rgba(4,16,10,0.52)',
+          }}
         >
           {sharedCopied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#6dd2b8]" aria-hidden="true" />
+              <Check className="w-4 h-4 text-[#166534]" strokeWidth={2.25} aria-hidden="true" />
               <span>Link Copied</span>
             </>
           ) : (
             <>
-              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <Share className="w-4 h-4 text-[#141413]" strokeWidth={2.1} aria-hidden="true" />
               <span>Share</span>
             </>
           )}
@@ -591,7 +696,15 @@ export default function App() {
 
       {/* Modals */}
       <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
+      <ContactModal
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        onOpenResume={() => {
+          setContactOpen(false);
+          setResumeOpen(true);
+        }}
+      />
+      <ResumeReaderModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </CuttingMatBackdrop>
   );
 }

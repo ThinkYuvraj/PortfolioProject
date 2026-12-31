@@ -4,12 +4,12 @@ import { GoldFoilSeal, PostageStampFrame } from '../PassportArt';
 
 export const NumbersSpread: React.FC = () => {
   const miniStamps = [
-    { label: 'REACT/TS', bg: '#74a8e8', code: '01' },
-    { label: 'NODE.JS', bg: '#f2ba52', code: '02' },
-    { label: 'POSTGRES', bg: '#b6a8d6', code: '03' },
-    { label: 'MONGODB', bg: '#8ec9a3', code: '04' },
-    { label: 'SOCKET.IO', bg: '#b04538', code: '05' },
-    { label: 'AWS/CI', bg: '#626872', code: '06' },
+    { label: 'REACT/TS', img: '/assets/stamps/stamp-01.jpg', code: '01' },
+    { label: 'NODE.JS', img: '/assets/stamps/stamp-04.jpg', code: '02' },
+    { label: 'POSTGRES', img: '/assets/stamps/stamp-02.jpg', code: '03' },
+    { label: 'MONGODB', img: '/assets/stamps/stamp-07.jpg', code: '04' },
+    { label: 'SOCKET.IO', img: '/assets/stamps/stamp-09.jpg', code: '05' },
+    { label: 'AWS/CI', img: '/assets/stamps/stamp-03.jpg', code: '06' },
   ];
 
   return (
@@ -79,10 +79,14 @@ export const NumbersSpread: React.FC = () => {
                   <span>{st.code}</span>
                   <span>26</span>
                 </div>
-                <div
-                  className="w-full flex-1 my-0.5 rounded-[1px]"
-                  style={{ backgroundColor: st.bg }}
-                />
+                <div className="w-full flex-1 my-0.5 overflow-hidden rounded-[1px] bg-[#f8f3e7]">
+                  <img
+                    src={st.img}
+                    alt={st.label}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
                 <span className="font-display text-[7.5px] font-extrabold text-[#1c1b18] tracking-tight truncate w-full text-center leading-none">
                   {st.label}
                 </span>

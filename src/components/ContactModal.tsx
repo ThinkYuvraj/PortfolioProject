@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { Check, Copy, Mail, Send, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Copy, FileText, Mail, X } from 'lucide-react';
 import { CERTIFICATIONS, EDUCATION, EXPERIENCES, IDENTITY } from '../data/portfolioData';
+import { DragToConfirm } from './DragToConfirm';
 
 interface ContactModalProps {
   open: boolean;
   onClose: () => void;
+  onOpenResume?: () => void;
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => {
+export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose, onOpenResume }) => {
   const [tab, setTab] = useState<'message' | 'resume'>('message');
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
@@ -15,6 +17,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -27,14 +30,22 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
 
   if (!open) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendEmailDraft = () => {
+    if (formRef.current && !formRef.current.reportValidity()) {
+      return false;
+    }
     const subject = encodeURIComponent(`[Portfolio] ${inquiryType} — ${senderName || 'Hello'}`);
     const body = encodeURIComponent(
       `Hi Yuvraj,\n\n${message}\n\nFrom: ${senderName}\nEmail: ${senderEmail}`
     );
     window.location.href = `mailto:${IDENTITY.email}?subject=${subject}&body=${body}`;
     setSubmitted(true);
+    return true;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendEmailDraft();
   };
 
   const copyDirectEmail = async () => {
@@ -109,7 +120,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
         </div>
 
         {tab === 'message' ? (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          <form ref={formRef} onSubmit={handleSubmit} className="mt-5 space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#554f46] mb-1">
@@ -120,7 +131,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
                   required
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  placeholder="Rinky Chaudhary"
+                  placeholder="Enter your name"
                   className="w-full px-3 py-2 text-sm bg-white border border-black/15 rounded-lg focus:outline-2 focus:outline-[#2c4099]"
                 />
               </div>
@@ -133,7 +144,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
                   required
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
-                  placeholder="you@company.com"
+                  placeholder="name@company.com"
                   className="w-full px-3 py-2 text-sm bg-white border border-black/15 rounded-lg focus:outline-2 focus:outline-[#2c4099]"
                 />
               </div>
@@ -175,32 +186,36 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
               </div>
             )}
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={copyDirectEmail}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3b3730] hover:text-[#2c4099] cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                    <span>Copied {IDENTITY.email}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Copy {IDENTITY.email}</span>
-                  </>
-                )}
-              </button>
+            <div className="pt-2 space-y-3">
+              <DragToConfirm
+                onConfirm={sendEmailDraft}
+                label="Drag to confirm"
+                confirmedLabel="Email draft opened"
+                resetKey={open}
+              />
 
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 bg-[#1c1b18] hover:bg-[#2c4099] text-white px-5 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Compose Email</span>
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={copyDirectEmail}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3b3730] hover:text-[#2c4099] cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                      <span>Copied {IDENTITY.email}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy {IDENTITY.email}</span>
+                    </>
+                  )}
+                </button>
+                <span className="font-mono-tech text-[10px] text-[#5c554b] uppercase tracking-wider">
+                  Slide right to send
+                </span>
+              </div>
             </div>
           </form>
         ) : (
@@ -265,7 +280,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
+              {onOpenResume && (
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="inline-flex items-center gap-2 bg-[#2c4099] hover:bg-[#22327a] text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Open Full Resume Reader</span>
+                </button>
+              )}
               <a
                 href={`mailto:${IDENTITY.email}?subject=Opportunity%20for%20Yuvraj%20Singh`}
                 className="inline-flex items-center gap-2 bg-[#1c1b18] hover:bg-[#2c4099] text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors"

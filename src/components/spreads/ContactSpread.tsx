@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Copy, Github, Linkedin, Mail, Phone } from 'lucide-react';
 import { IDENTITY } from '../../data/portfolioData';
-import { DotMatrixEmblem } from '../PassportArt';
 
 interface ContactSpreadProps {
   onOpenContactModal: () => void;
@@ -21,56 +20,100 @@ export const ContactSpread: React.FC<ContactSpreadProps> = ({ onOpenContactModal
   };
 
   return (
-    <div className="relative w-full max-w-[920px] lg:h-[560px] mx-auto flex items-center justify-center">
-      <div className="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-0 w-full">
-        {/* LEFT: Back of the Blue Leather Passport */}
-        <div className="relative w-[300px] sm:w-[390px] lg:w-[460px] h-[440px] sm:h-[510px] lg:h-[560px] rounded-r-md rounded-l-2xl leather-cover p-7 flex flex-col justify-between shrink-0">
-          {/* Right Spine Stitching */}
-          <div
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 right-4 w-[2px] bg-black/25 shadow-[-1px_0_0_rgba(255,255,255,0.14)]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute top-4 bottom-4 right-7 border-r border-dashed border-white/20"
-          />
-
-          <div className="font-mono-tech text-[9px] tracking-[0.2em] text-white/45 uppercase">
-            NOIDA · UTTAR PRADESH
+    <div className="grid grid-cols-1 lg:grid-cols-2 w-full lg:h-full rounded-xl overflow-hidden bg-[#f3eee4]">
+      {/* LEFT PAGE: Availability & Collaboration */}
+      <div className="paper-cream spine-left p-5 sm:p-7 flex flex-col justify-between min-h-[420px] lg:min-h-0 lg:h-full border-b lg:border-b-0 lg:border-r border-black/10 text-[#1c1b18]">
+        <div>
+          <div className="flex items-center gap-2.5 mb-3">
+            <span className="bg-[#1b1a17] text-[#f3eee4] font-mono-tech text-[9px] px-2 py-0.5 rounded-xs tracking-widest">
+              № 07
+            </span>
+            <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#3c3932] uppercase">
+              AVAILABILITY & ROLES
+            </span>
           </div>
 
-          <div className="my-auto mx-auto w-36 sm:w-40">
-            <DotMatrixEmblem variant="back" className="w-full h-auto" />
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#1c1b18] leading-[0.95]">
+            Open For
+            <br />
+            <span className="text-[#2c4099]">Next Chapter</span>
+          </h2>
+
+          <div className="mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-900/10 border border-emerald-800/20 text-emerald-900 text-[11px] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>{IDENTITY.availability}</span>
           </div>
 
-          <div className="text-center pr-4">
-            <div className="font-mono-tech text-[9.5px] tracking-[0.24em] text-white/55 uppercase">
-              YUVRAJ SINGH · ENGINEER PASSPORT
+          <div className="mt-5 space-y-2.5">
+            <div className="p-3 rounded-sm bg-white/60 border border-black/10">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#1c1b18]">Full-Time Engineering</span>
+                <span className="font-mono-tech text-[9.5px] text-[#2c4099] uppercase">
+                  Primary
+                </span>
+              </div>
+              <p className="text-[11.5px] text-[#454038] mt-1 leading-snug">
+                Full-stack & backend systems across React, TypeScript, Node.js, PostgreSQL, and AWS.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-sm bg-white/60 border border-black/10">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#1c1b18]">Product & MVP Builds</span>
+                <span className="font-mono-tech text-[9.5px] text-[#595348] uppercase">
+                  Freelance
+                </span>
+              </div>
+              <p className="text-[11.5px] text-[#454038] mt-1 leading-snug">
+                Zero-to-one web applications, interactive UIs, real-time features, and cloud deployments.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-sm bg-white/60 border border-black/10">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#1c1b18]">Technical Collaboration</span>
+                <span className="font-mono-tech text-[9.5px] text-[#595348] uppercase">
+                  Remote / Hybrid
+                </span>
+              </div>
+              <p className="text-[11.5px] text-[#454038] mt-1 leading-snug">
+                AI workflows, RAG pipelines, and performance-focused frontend architecture.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* RIGHT: Warm Cream Action Card ("What Will We Build Next?") */}
-        <div className="w-full max-w-[400px] lg:-ml-4 bg-[#efe5d5] text-[#1c1b18] p-6 sm:p-7 rounded-sm shadow-[0_24px_45px_-12px_rgba(6,20,12,0.55)] border border-black/10 z-10">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-[#1c1b18] leading-snug">
-              What Will We
-              <br />
-              Build Next?
-            </h2>
-            <div className="text-right shrink-0">
-              <div className="font-sans text-sm font-semibold text-[#1c1b18]">Noida, India</div>
-              <div className="font-mono-tech text-xs text-[#595348]">2026–2027</div>
-            </div>
-          </div>
+        <div className="mt-4 pt-3 border-t border-black/12 flex items-center justify-between font-mono-tech text-[9.5px] tracking-[0.14em] text-[#595348] uppercase">
+          <span>Response &lt; 24h</span>
+          <span>IST (UTC+5:30)</span>
+        </div>
+      </div>
 
-          {/* Interactive Dot-Matrix Card Graphic */}
-          <div className="my-5 py-3 px-4 bg-[#e7dccb] border border-black/10 flex items-center justify-center">
-            <DotMatrixEmblem variant="dark-card" className="w-44 h-auto" />
+      {/* RIGHT PAGE: Warm Cream Action Page ("What Will We Build Next?") */}
+      <div className="paper-cream spine-right p-5 sm:p-7 flex flex-col justify-between min-h-[460px] lg:min-h-0 lg:h-full text-[#1c1b18]">
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-[#1c1b18] leading-snug">
+            What Will We
+            <br />
+            Build Next?
+          </h2>
+          <div className="text-right shrink-0">
+            <div className="font-sans text-sm font-semibold text-[#1c1b18]">Noida, India</div>
+            <div className="font-mono-tech text-xs text-[#595348]">2026–2027</div>
           </div>
+        </div>
 
-          {/* Direct Contact Actions */}
-          <div className="space-y-2.5 border-t border-black/12 pt-4">
+        {/* Halftone Portrait Card Graphic */}
+        <div className="my-3 py-2.5 px-4 bg-[#e7dccb]/75 border border-black/10 rounded-sm flex items-center justify-center">
+          <img
+            src="/assets/halftone-portrait.png"
+            alt={IDENTITY.name}
+            className="w-36 h-36 object-cover object-top mix-blend-multiply rounded-sm"
+          />
+        </div>
+
+        {/* Direct Contact Actions */}
+        <div className="space-y-2 border-t border-black/12 pt-3">
             <div className="flex items-center justify-between gap-2 text-xs">
               <a
                 href={`mailto:${IDENTITY.email}`}
@@ -149,16 +192,15 @@ export const ContactSpread: React.FC<ContactSpreadProps> = ({ onOpenContactModal
             </div>
           </div>
 
-          {/* Primary Action Button */}
-          <button
-            type="button"
-            onClick={onOpenContactModal}
-            className="mt-5 w-full bg-[#191816] hover:bg-[#2c4099] text-white px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer"
-          >
-            <span>Send a message or book a call</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
+        {/* Primary Action Button */}
+        <button
+          type="button"
+          onClick={onOpenContactModal}
+          className="mt-4 w-full bg-[#191816] hover:bg-[#2c4099] text-white px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer rounded-sm"
+        >
+          <span>Send a message or book a call</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

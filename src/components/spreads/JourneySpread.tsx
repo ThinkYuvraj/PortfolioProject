@@ -7,9 +7,9 @@ export const JourneySpread: React.FC = () => {
   const [flapOpen, setFlapOpen] = useState(false);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 w-full lg:h-full rounded-xl overflow-hidden bg-[#ee6561]">
+    <div className="grid grid-cols-1 lg:grid-cols-2 w-full lg:h-full rounded-xl overflow-visible bg-[#ee6561]">
       {/* LEFT PAGE: Bold Coral Numeral & Career Anchor */}
-      <div className="paper-coral spine-left p-5 sm:p-7 flex flex-col justify-between min-h-[480px] lg:min-h-0 lg:h-full text-[#1c1a17]">
+      <div className="paper-coral spine-left p-5 sm:p-7 flex flex-col justify-between min-h-[480px] lg:min-h-0 lg:h-full rounded-t-xl lg:rounded-tr-none lg:rounded-l-xl text-[#1c1a17]">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="bg-[#1b1a17] text-[#ee6561] font-mono-tech text-[9px] px-2 py-0.5 rounded-xs tracking-widest">
@@ -43,8 +43,8 @@ export const JourneySpread: React.FC = () => {
         </div>
       </div>
 
-      {/* RIGHT PAGE: Coral Overview + Interactive Dark Speckled Pull-Out Flap */}
-      <div className="paper-coral spine-right p-5 sm:p-7 flex flex-col justify-between min-h-[480px] lg:min-h-0 lg:h-full relative">
+      {/* RIGHT PAGE: Coral Overview + Rightward-Unfolding 3D Gatefold Card ("THE LOG") */}
+      <div className="paper-coral spine-right p-5 sm:p-7 flex flex-col justify-between min-h-[480px] lg:min-h-0 lg:h-full rounded-b-xl lg:rounded-bl-none lg:rounded-r-xl relative overflow-visible">
         <div className="flex flex-col justify-between h-full">
           <div className="pr-2 sm:pr-4">
             <div className="border-t border-black/20 pt-3 flex items-baseline justify-between">
@@ -82,19 +82,61 @@ export const JourneySpread: React.FC = () => {
           </div>
         </div>
 
-        {/* Interactive Dark Speckled Pull-Out Flap ("THE LOG") */}
+        {/* Desktop 3D Rightward-Unfolding Gatefold Card ("THE LOG") */}
         <div
-          className={`lg:absolute lg:top-2 lg:bottom-2 lg:right-2 transition-all duration-300 ease-out rounded-xl paper-charcoal text-[#f3eee4] shadow-2xl border border-white/10 overflow-hidden ${
-            flapOpen
-              ? 'mt-5 lg:mt-0 lg:left-2 p-5 sm:p-6 z-20'
-              : 'mt-5 lg:mt-0 lg:w-[48%] p-5 sm:p-6 z-10'
-          }`}
+          className="hidden lg:block absolute top-2 bottom-2 right-2 w-[48%] z-20 book-perspective"
         >
-          {!flapOpen ? (
+          {/* Inside-Left Base Panel (revealed underneath when the flap swings right) */}
+          <div className="absolute inset-0 rounded-l-xl rounded-r-sm paper-charcoal text-[#f3eee4] p-4 flex flex-col justify-between border border-white/10 shadow-xl">
+            <div className="border-b border-white/15 pb-2">
+              <div className="font-mono-tech text-[9px] tracking-[0.16em] text-[#ee6561] uppercase">
+                CHRONOLOGICAL RECORD
+              </div>
+              <h3 className="font-display text-xl font-extrabold tracking-tight text-white uppercase">
+                CURRENT &amp; RECENT
+              </h3>
+            </div>
+
+            <div className="space-y-3 overflow-y-auto flex-1 py-2 pr-1">
+              {EXPERIENCES.slice(0, 1).map((exp) => (
+                <div key={exp.id}>
+                  <div className="font-semibold text-xs text-white">
+                    {exp.role} · <span className="text-[#ee6561]">{exp.company}</span>
+                  </div>
+                  <div className="font-mono-tech text-[9.5px] text-white/60 mt-0.5">
+                    {exp.period} · {exp.location}
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-[11px] text-white/85 list-disc list-inside">
+                    {exp.bullets.map((b, i) => (
+                      <li key={i} className="leading-snug">
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-white/10 font-mono-tech text-[9px] text-white/45 uppercase">
+              01 / 03 · ACTIVE ROLE
+            </div>
+          </div>
+
+          {/* 3D Hinged Flap (swings 180deg toward the RIGHT around right edge) */}
+          <div
+            style={{
+              transform: flapOpen ? 'rotateY(180deg)' : 'rotateY(0deg)',
+              transformOrigin: 'right center',
+              transition: 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className="absolute inset-0 preserve-3d z-20"
+          >
+            {/* Front Face (Closed: "THE LOG" cover) */}
             <button
               type="button"
               onClick={() => setFlapOpen(true)}
-              className="w-full h-full flex flex-col justify-between text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ee6561]"
+              aria-label="Open career log toward right"
+              className="absolute inset-0 backface-hidden rounded-xl paper-charcoal text-[#f3eee4] p-5 sm:p-6 border border-white/12 shadow-2xl flex flex-col justify-between text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ee6561]"
             >
               <div>
                 <h3 className="font-display text-5xl sm:text-6xl font-extrabold leading-[0.88] text-[#ee6561] uppercase tracking-tight">
@@ -112,9 +154,76 @@ export const JourneySpread: React.FC = () => {
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </div>
             </button>
+
+            {/* Back Face (Unfolded Right Wing: Earlier Roles + Fold Back button) */}
+            <div className="absolute inset-0 backface-hidden [transform:rotateY(180deg)] rounded-r-xl rounded-l-sm paper-charcoal text-[#f3eee4] p-4 border border-white/12 shadow-2xl flex flex-col justify-between">
+              <div className="flex items-center justify-between border-b border-white/15 pb-2">
+                <div className="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#ee6561] uppercase font-semibold">
+                  INTERNSHIPS (02–03)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFlapOpen(false)}
+                  className="inline-flex items-center gap-1 text-[10.5px] font-medium text-white/85 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                  <span>Fold</span>
+                </button>
+              </div>
+
+              <div className="space-y-3 overflow-y-auto flex-1 py-2 pr-1">
+                {EXPERIENCES.slice(1).map((exp) => (
+                  <div key={exp.id} className="border-b border-white/10 pb-2.5 last:border-b-0">
+                    <div className="font-semibold text-xs text-white">
+                      {exp.role} · <span className="text-[#ee6561]">{exp.company}</span>
+                    </div>
+                    <div className="font-mono-tech text-[9.5px] text-white/60 mt-0.5">
+                      {exp.period} · {exp.location}
+                    </div>
+                    <ul className="mt-1.5 space-y-1 text-[10.5px] text-white/85 list-disc list-inside">
+                      {exp.bullets.map((b, i) => (
+                        <li key={i} className="leading-snug">
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2 border-t border-white/10 font-mono-tech text-[9px] text-white/45 uppercase">
+                02–03 · 2024–2025
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile / Tablet In-Flow Card ("THE LOG") */}
+        <div className="lg:hidden mt-5 rounded-xl paper-charcoal text-[#f3eee4] shadow-2xl border border-white/10 p-5 sm:p-6">
+          {!flapOpen ? (
+            <button
+              type="button"
+              onClick={() => setFlapOpen(true)}
+              className="w-full flex flex-col justify-between text-left group cursor-pointer"
+            >
+              <div>
+                <h3 className="font-display text-5xl font-extrabold leading-[0.88] text-[#ee6561] uppercase tracking-tight">
+                  THE
+                  <br />
+                  LOG
+                </h3>
+                <p className="font-editorial text-xs text-[#f3eee4]/90 mt-3 leading-relaxed">
+                  Every role, internship, and build milestone across 2024–2026.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-2 font-mono-tech text-xs font-semibold text-[#ee6561]">
+                <span>OPEN ME</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </div>
+            </button>
           ) : (
-            <div className="h-full flex flex-col justify-between">
-              <div className="flex items-center justify-between border-b border-white/15 pb-3 mb-3">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-white/15 pb-3">
                 <div>
                   <div className="font-mono-tech text-[10px] tracking-[0.16em] text-[#ee6561] uppercase">
                     CHRONOLOGICAL RECORD
@@ -126,32 +235,24 @@ export const JourneySpread: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setFlapOpen(false)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-md cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white bg-white/10 px-3 py-1.5 rounded-md cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Fold Back</span>
                 </button>
               </div>
-
-              <div className="space-y-3 overflow-y-auto max-h-[395px] pr-1">
+              <div className="space-y-3">
                 {EXPERIENCES.map((exp) => (
                   <div key={exp.id} className="border-b border-white/10 pb-2.5 last:border-b-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-semibold text-sm text-white">
-                        {exp.role} · <span className="text-[#ee6561]">{exp.company}</span>
-                      </span>
-                      <span className="font-mono-tech text-[10px] text-white/65">
-                        {exp.period}
-                      </span>
+                    <div className="font-semibold text-sm text-white">
+                      {exp.role} · <span className="text-[#ee6561]">{exp.company}</span>
                     </div>
                     <div className="text-[11px] text-white/55 mt-0.5">
-                      {exp.location} · {exp.type}
+                      {exp.period} · {exp.location} · {exp.type}
                     </div>
                     <ul className="mt-1 space-y-1 text-xs text-white/85 list-disc list-inside">
                       {exp.bullets.map((b, i) => (
-                        <li key={i} className="leading-relaxed">
-                          {b}
-                        </li>
+                        <li key={i}>{b}</li>
                       ))}
                     </ul>
                   </div>

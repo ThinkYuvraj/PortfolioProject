@@ -82,43 +82,12 @@ export const HalftonePortrait: React.FC<{ className?: string }> = ({ className =
         aria-hidden="true"
         className="absolute top-2 left-2 w-full h-full bg-[#ef6b63]"
       />
-      <div className="relative w-full h-full bg-[#3f55e0] overflow-hidden border border-[#2d3eb5]/30">
-        <svg viewBox="0 0 180 200" className="w-full h-full" aria-label="Halftone engineer portrait">
-          <defs>
-            <pattern id="halftone-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.4" fill="rgba(255,255,255,0.22)" />
-            </pattern>
-          </defs>
-          <rect width="180" height="200" fill="#3a52e0" />
-          <rect width="180" height="200" fill="url(#halftone-dots)" />
-          {/* Stylized developer visor/helmet silhouette in crisp white halftone blocks */}
-          <path
-            d="M42 195 C42 146 66 132 90 132 C114 132 138 146 138 195 Z"
-            fill="#eef2ff"
-            opacity="0.92"
-          />
-          <circle cx="90" cy="88" r="44" fill="#eef2ff" />
-          {/* Visor cutout */}
-          <path
-            d="M58 80 C58 60 122 60 122 80 C124 102 110 115 90 115 C70 115 56 102 58 80 Z"
-            fill="#2b3eb8"
-          />
-          {/* Visor reflection */}
-          <path
-            d="M68 74 Q82 67 98 73"
-            stroke="#eef2ff"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <circle cx="109" cy="80" r="3.5" fill="#eef2ff" />
-          {/* Subtle halftone scan overlay */}
-          <rect width="180" height="200" fill="url(#halftone-dots)" opacity="0.5" />
-          {/* Pixel corner sparkles */}
-          <rect x="24" y="34" width="6" height="6" fill="#eef2ff" opacity="0.8" />
-          <rect x="148" y="48" width="5" height="5" fill="#eef2ff" opacity="0.7" />
-          <rect x="140" y="132" width="6" height="6" fill="#eef2ff" opacity="0.65" />
-        </svg>
+      <div className="relative w-full h-full bg-[#e6dfd2] overflow-hidden border border-[#1c1b18]/20">
+        <img
+          src="/assets/halftone-portrait.png"
+          alt="Yuvraj Singh halftone portrait"
+          className="w-full h-full object-cover object-top"
+        />
       </div>
     </div>
   );

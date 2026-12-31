@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { DotMatrixEmblem, GreetingsPostcard } from '../PassportArt';
+import { GreetingsPostcard } from '../PassportArt';
 import { IDENTITY } from '../../data/portfolioData';
 
 interface CoverSpreadProps {
@@ -9,7 +9,7 @@ interface CoverSpreadProps {
 
 export const CoverSpread: React.FC<CoverSpreadProps> = ({ onOpenPassport }) => {
   return (
-    <div className="relative flex items-center justify-center py-4 sm:py-6 animate-spread-enter">
+    <div className="relative flex items-center justify-center animate-spread-enter">
       <div className="relative group">
         {/* Tucked Postcard peeking out the top */}
         <div className="hidden sm:block absolute -top-9 left-14 w-32 h-24 z-0 pointer-events-none transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:-rotate-2">
@@ -85,8 +85,12 @@ export const CoverSpread: React.FC<CoverSpreadProps> = ({ onOpenPassport }) => {
               PASSPORT
             </h1>
 
-            <div className="my-6 sm:my-8 w-44 sm:w-52">
-              <DotMatrixEmblem variant="cover" className="w-full h-auto" />
+            <div className="my-5 sm:my-6 w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden">
+              <img
+                src="/assets/halftone-portrait.png"
+                alt={IDENTITY.name}
+                className="w-full h-full object-cover object-top invert contrast-125 mix-blend-screen opacity-95"
+              />
             </div>
           </div>
 
