@@ -9,7 +9,7 @@ interface CoverSpreadProps {
 
 export const CoverSpread: React.FC<CoverSpreadProps> = ({ onOpenPassport }) => {
   return (
-    <div className="relative flex items-center justify-center animate-spread-enter">
+    <div className="relative flex items-center justify-center">
       <div className="relative group">
         {/* Tucked Postcard peeking out the top */}
         <div className="hidden sm:block absolute -top-9 left-14 w-32 h-24 z-0 pointer-events-none transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:-rotate-2">
@@ -85,11 +85,11 @@ export const CoverSpread: React.FC<CoverSpreadProps> = ({ onOpenPassport }) => {
               PASSPORT
             </h1>
 
-            <div className="my-5 sm:my-6 w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden">
+            <div className="my-5 sm:my-6 p-2 bg-[#efe5d5] border border-white/30 rounded-md shadow-md">
               <img
                 src="/assets/halftone-portrait.png"
                 alt={IDENTITY.name}
-                className="w-full h-full object-cover object-top invert contrast-125 mix-blend-screen opacity-95"
+                className="w-36 h-36 sm:w-44 sm:h-44 object-cover object-top mix-blend-multiply rounded-xs"
               />
             </div>
           </div>

@@ -6,7 +6,7 @@ const ROWS = Array.from({ length: 10 }, (_, i) => i + 1);
 export const CuttingMatBackdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div
-      className="relative min-h-screen lg:h-screen lg:overflow-hidden w-full overflow-x-hidden flex flex-col justify-between select-none"
+      className="relative min-h-screen lg:h-full lg:overflow-hidden w-full overflow-x-hidden flex flex-col justify-between select-none"
       style={{
         background:
           'radial-gradient(ellipse at 50% 42%, #3d8359 0%, #2c6844 58%, #1e4d31 100%)',

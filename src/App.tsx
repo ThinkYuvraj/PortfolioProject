@@ -135,7 +135,7 @@ export default function App() {
         } else {
           setFlipState(null);
         }
-      }, durationMs + 16);
+      }, durationMs);
     },
     [clearFlipTimer]
   );
@@ -326,11 +326,11 @@ export default function App() {
                 <br />
                 PASSPORT
               </div>
-              <div className="my-5 sm:my-6 w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden">
+              <div className="my-5 sm:my-6 p-2 bg-[#efe5d5] border border-white/30 rounded-md shadow-md">
                 <img
                   src="/assets/halftone-portrait.png"
                   alt={IDENTITY.name}
-                  className="w-full h-full object-cover object-top invert contrast-125 mix-blend-screen opacity-95"
+                  className="w-36 h-36 sm:w-44 sm:h-44 object-cover object-top mix-blend-multiply rounded-xs"
                 />
               </div>
             </div>
@@ -579,7 +579,7 @@ export default function App() {
   return (
     <CuttingMatBackdrop>
       {/* Top Bar: Positioned cleanly inside the cutting mat below the ruler ticks */}
-      <header className="w-full max-w-[1280px] mx-auto px-6 sm:px-14 lg:px-16 pt-5 sm:pt-10 lg:pt-11 pb-0 flex items-center justify-between gap-8 shrink-0">
+      <header className="w-full max-w-[1280px] mx-auto px-6 sm:px-14 lg:px-16 pt-4 sm:pt-8 lg:pt-9 pb-0 flex items-center justify-between gap-8 shrink-0">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -609,7 +609,7 @@ export default function App() {
       </header>
 
       {/* Main Passport Stage + Edge Flip Arrows */}
-      <main className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-16 lg:px-20 py-2">
+      <main className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-16 lg:px-20 py-1">
         {/* Previous Spread Button */}
         {page > 0 && (
           <button
@@ -640,10 +640,10 @@ export default function App() {
           {/* Satin Cutting-Mat Planar Reflection */}
           <div
             aria-hidden="true"
-            className="pointer-events-none w-full flex justify-center -mt-1.5 overflow-hidden h-6 sm:h-7 planar-reflection-mask"
+            className="pointer-events-none w-full flex justify-center -mt-2 overflow-hidden h-4 sm:h-5 planar-reflection-mask"
           >
             <div
-              className={`h-10 rounded-t-2xl blur-[10px] opacity-30 transition-all duration-300 ${
+              className={`h-8 rounded-t-2xl blur-[10px] opacity-30 transition-all duration-300 ${
                 page === 0
                   ? 'w-[280px] sm:w-[370px] lg:w-[440px] bg-gradient-to-b from-[#3046a3] to-transparent'
                   : 'w-[90%] max-w-[900px] bg-gradient-to-b from-[#2c4099] via-[#e7dfd1]/45 to-transparent'
@@ -654,7 +654,7 @@ export default function App() {
       </main>
 
       {/* Bottom Cutting Mat Controls & Liquid Glass Navbar */}
-      <footer className="w-full max-w-[1280px] mx-auto px-4 sm:px-10 pb-3 sm:pb-5 pt-1 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4 shrink-0">
+      <footer className="w-full max-w-[1280px] mx-auto px-4 sm:px-10 pb-5 sm:pb-6 lg:pb-7 pt-1 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4 shrink-0">
         <div className="order-2 lg:order-1 font-mono-tech text-[11px] tracking-[0.16em] text-white/75 uppercase">
           {SPREADS[page].label} · {page + 1} / {SPREADS.length} · Scroll to flip
         </div>
